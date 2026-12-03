@@ -1,6 +1,10 @@
 # 雲記帳（Budget App Demo）
 
-一個輕量、單人使用的記帳與訂閱管理 Web App，使用 **FastAPI + SQLite** 搭配手機版網頁介面（支援加到手機主畫面作為 PWA 使用），主打簡單好用、不會忘記固定扣款。
+一個輕量、單人使用的記帳與訂閱管理 Web App（支援加到手機主畫面作為 PWA 使用），主打簡單好用、不會忘記固定扣款。
+
+提供兩種使用方式：
+- **網頁版（GitHub Pages）**：根目錄 `index.html` 直接使用瀏覽器 `localStorage` 存檔，無需後端伺服器即可完整記帳。
+- **本機完整版（FastAPI + SQLite）**：透過 `budget_server.py` 搭配本機 SQLite 資料庫運行。
 
 ## 主要功能
 
@@ -14,9 +18,11 @@
 
 ```text
 budgetapp-demo/
+├── index.html             # GitHub Pages 靜態網頁版（使用瀏覽器 localStorage 存檔）
+├── manifest.json          # PWA 設定檔
 ├── budget_server.py       # FastAPI 後端 API 與 SQLite 資料表設定
 ├── static/
-│   ├── index.html         # 前端單頁式介面
+│   ├── index.html         # 搭配 FastAPI 後端的前端單頁式介面
 │   ├── icon.png           # App 圖示（512x512）
 │   └── icon_192.png       # App 圖示（192x192）
 ├── run_server.sh          # 本機啟動伺服器的參考腳本

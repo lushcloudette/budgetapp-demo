@@ -1,0 +1,12 @@
+{
+  "name": "雲記帳",
+  "short_name": "記帳",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F3EFE7",
+  "theme_color": "#F3EFE7",
+  "icons": [
+    { "src": "./static/icon_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./static/icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

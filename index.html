@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>雲記帳</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./static/icon.png">
+<link rel="icon" href="./static/icon.png">
+<meta name="theme-color" content="#F3EFE7">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #F5F3EE;
+  --surface: #FFFFFF;
+  --surface-soft: #ECEAE4;
+  --line: #EDE9E0;
+  --text: #1A1815;
+  --text-soft: #48453E;
+  --muted: #9A958B;
+  --muted-soft: #B8B3A8;
+  --accent: #3A362F;
+  --good: #6DBB8A;
+  --bad: #C97B63;
+  --shadow-soft: 0 2px 6px rgba(43,38,30,.05);
+  --shadow-float: 0 10px 30px -10px rgba(43,38,30,.07);
+}
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans TC', -apple-system, 'Helvetica Neue', sans-serif;
+  height: 100%;
+}
+h1, h2, .serif { font-family: 'Noto Serif TC', serif; }
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+header {
+  padding: 20px 20px 12px;
+}
+header h1 { margin: 0; font-size: 20px; color: var(--text); }
+header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+main { padding: 0 16px 16px; flex: 1; }
+.card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-soft);
+}
+.card h2 { font-size: 15px; margin: 0 0 12px; color: var(--text-soft); }
+.big-number { font-size: 28px; font-weight: 600; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.muted { color: var(--muted); font-size: 13px; }
+.pill {
+  display: inline-block;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.list-item {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.list-item:last-child { border-bottom: none; }
+.list-item > div:first-child { min-width: 0; flex: 1; overflow-wrap: break-word; padding-right: 10px; }
+.list-item .name { font-size: 14px; color: var(--text); }
+.list-item .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.list-item .amount { font-size: 14px; font-weight: 600; }
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.item-actions .amount { min-width: 62px; text-align: right; }
+.amount.expense { color: var(--bad); }
+.amount.income { color: var(--good); }
+.due-soon { color: var(--bad); font-weight: 600; }
+button {
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  width: 100%;
+}
+.btn-ghost {
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.btn-small { padding: 4px 10px; font-size: 12px; border-radius: 8px; background: var(--surface-soft); color: var(--text-soft); }
+.icon-btn {
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.pct { color: var(--muted); font-size: 12px; margin-left: 6px; }
+input, select, textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #FBFAF7;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+input[type="date"] {
+  text-align: left;
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+}
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+.field { margin-bottom: 12px; }
+.two-col { display: flex; gap: 10px; }
+.two-col > div { flex: 1; min-width: 0; }
+nav.tabbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  box-shadow: 0 -4px 16px rgba(43,38,30,.08);
+  display: flex;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+nav.tabbar button {
+  flex: 1;
+  background: none;
+  padding: 14px 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+nav.tabbar button.active { color: var(--accent); font-weight: 600; }
+.tab-icon { display: block; font-size: 20px; margin-bottom: 4px; }
+.hidden { display: none !important; }
+.empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; }
+.type-toggle { display: flex; gap: 8px; margin-bottom: 10px; }
+.type-toggle button { flex: 1; padding: 8px; border-radius: 10px; background: var(--surface-soft); color: var(--muted); font-size: 13px; }
+.type-toggle button.active { background: var(--accent); color: #fff; }
+.fab {
+  position: fixed;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  right: calc(50% - 240px + 20px);
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 26px;
+  line-height: 52px;
+  text-align: center;
+  box-shadow: var(--shadow-float);
+}
+@media (max-width: 520px) { .fab { right: 20px; } }
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(26,24,21,.4);
+  display: flex; align-items: flex-end;
+  z-index: 50;
+}
+.modal-sheet {
+  background: var(--bg);
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  border-radius: 20px 20px 0 0;
+  padding: 20px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-sheet h2 { margin-top: 0; }
+.modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+.modal-actions button { flex: 1; }
+.link-btn { background: none; color: var(--muted); font-size: 12px; text-decoration: underline; padding: 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="row" style="align-items:flex-start;">
+      <div>
+        <h1 class="serif">雲記帳</h1>
+        <p id="today-label"></p>
+      </div>
+      <button class="icon-btn" id="settings-btn" title="設定">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 總覽 -->
+    <section id="tab-dashboard">
+      <div class="card" id="balance-card">
+        <h2>餘額</h2>
+        <div id="balance-content"><div class="empty">載入中…</div></div>
+      </div>
+
+      <div class="card">
+        <h2>這個月支出</h2>
+        <div class="big-number" id="month-expense">$0</div>
+        <div class="muted" id="month-income-label">收入 $0</div>
+      </div>
+
+      <div class="card">
+        <h2>未來 7 天要扣款</h2>
+        <div id="upcoming-list"><div class="empty">載入中…</div></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:12px;">
+          <h2 style="margin:0;">這個月要預留</h2>
+          <button class="btn-small" id="add-current-reserve-btn">＋自行輸入</button>
+        </div>
+        <div id="current-month-content"><div class="empty">載入中…</div></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:12px;">
+          <h2 style="margin:0;">下個月要預留</h2>
+          <button class="btn-small" id="add-reserve-btn">＋自行輸入</button>
+        </div>
+        <div id="next-month-content"><div class="empty">載入中…</div></div>
+      </div>
+
+      <div class="card">
+        <h2>本月分類</h2>
+        <div id="category-list"><div class="empty">還沒有紀錄</div></div>
+      </div>
+    </section>
+
+    <!-- 訂閱與固定支出 -->
+    <section id="tab-recurring" class="hidden">
+      <div class="card">
+        <h2>每月固定支出總額</h2>
+        <div class="big-number" id="fixed-monthly-total">$0</div>
+        <div class="muted">每年扣款的項目已換算成月均攤</div>
+      </div>
+
+      <div class="card">
+        <h2>訂閱 / 固定支出</h2>
+        <div id="recurring-list"><div class="empty">載入中…</div></div>
+      </div>
+    </section>
+
+    <!-- 記帳 -->
+    <section id="tab-transactions" class="hidden">
+      <div class="card">
+        <h2>最近紀錄</h2>
+        <div id="tx-list"><div class="empty">載入中…</div></div>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" id="fab-btn">＋</button>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="dashboard"><span class="tab-icon">◎</span>總覽</button>
+    <button class="tab-btn" data-tab="recurring"><span class="tab-icon">⟳</span>訂閱</button>
+    <button class="tab-btn" data-tab="transactions"><span class="tab-icon">✎</span>記帳</button>
+  </nav>
+</div>
+
+<script>
+const STORAGE_KEY = "cloud_budget_store_v1";
+const DEFAULT_CATEGORIES = ["飲食", "交通", "訂閱", "娛樂", "購物", "醫療", "居住", "人情", "其他"];
+
+let catList = [];
+let currentBalance = null;
+let currentNextMonthKey = null;
+let currentThisMonthKey = null;
+let recurringItems = [];
+let txItems = [];
+
+function createDefaultStore() {
+  return {
+    nextId: { recurring: 1, tx: 1, cat: DEFAULT_CATEGORIES.length + 1, reserve: 1 },
+    recurring_items: [],
+    transactions: [],
+    categories: DEFAULT_CATEGORIES.map((name, idx) => ({ id: idx + 1, name })),
+    settings: { balance_starting_amount: null, balance_starting_date: null },
+    manual_reserves: [],
+  };
+}
+
+function loadStore() {
+  const fallback = createDefaultStore();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      saveStore(fallback);
+      return fallback;
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return fallback;
+    return {
+      nextId: {
+        recurring: Number(parsed.nextId?.recurring) || 1,
+        tx: Number(parsed.nextId?.tx) || 1,
+        cat: Number(parsed.nextId?.cat) || (DEFAULT_CATEGORIES.length + 1),
+        reserve: Number(parsed.nextId?.reserve) || 1,
+      },
+      recurring_items: Array.isArray(parsed.recurring_items) ? parsed.recurring_items : [],
+      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+      categories: Array.isArray(parsed.categories) ? parsed.categories : fallback.categories,
+      settings: {
+        balance_starting_amount: parsed.settings?.balance_starting_amount ?? null,
+        balance_starting_date: parsed.settings?.balance_starting_date ?? null,
+      },
+      manual_reserves: Array.isArray(parsed.manual_reserves) ? parsed.manual_reserves : [],
+    };
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function saveStore(store) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (e) {
+    alert("儲存失敗，請確認瀏覽器沒有關閉本機儲存空間。");
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function fmt(n) {
+  return "$" + Number(n).toLocaleString("zh-TW", { maximumFractionDigits: 0 });
+}
+
+function formatDateLocal(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function todayStr() {
+  return formatDateLocal(new Date());
+}
+
+function parseDateLocal(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function addDays(dateStr, days) {
+  const d = parseDateLocal(dateStr);
+  d.setDate(d.getDate() + days);
+  return formatDateLocal(d);
+}
+
+function addMonths(dateStr, n) {
+  const [y, m, day] = dateStr.split("-").map(Number);
+  const monthIndex = (m - 1) + n;
+  const targetYear = y + Math.floor(monthIndex / 12);
+  const targetMonth = ((monthIndex % 12) + 12) % 12 + 1;
+  const maxDay = new Date(targetYear, targetMonth, 0).getDate();
+  const clampedDay = Math.min(day, maxDay);
+  return `${targetYear}-${String(targetMonth).padStart(2, "0")}-${String(clampedDay).padStart(2, "0")}`;
+}
+
+function advanceDate(dateStr, cycle) {
+  return cycle === "yearly" ? addMonths(dateStr, 12) : addMonths(dateStr, 1);
+}
+
+function computeCurrentBalance(store) {
+  const startAmt = store.settings.balance_starting_amount;
+  const startDate = store.settings.balance_starting_date;
+  if (startAmt === null || startAmt === undefined || !startDate) return null;
+  let income = 0;
+  let expense = 0;
+  for (const tx of store.transactions) {
+    if (tx.date >= startDate) {
+      if (tx.kind === "income") income += Number(tx.amount) || 0;
+      else expense += Number(tx.amount) || 0;
+    }
+  }
+  const current = Number(startAmt) + income - expense;
+  return {
+    starting_amount: Number(startAmt),
+    starting_date: startDate,
+    current_balance: Math.round(current * 100) / 100,
+  };
+}
+
+function buildDashboardData() {
+  const store = loadStore();
+  const today = todayStr();
+  const monthPrefix = today.slice(0, 7);
+
+  let monthExpense = 0;
+  let monthIncome = 0;
+  const categoryTotals = {};
+
+  for (const tx of store.transactions) {
+    if (!String(tx.date || "").startsWith(monthPrefix)) continue;
+    const amt = Number(tx.amount) || 0;
+    if (tx.kind === "income") {
+      monthIncome += amt;
+    } else {
+      monthExpense += amt;
+      const cat = tx.category || "未分類";
+      categoryTotals[cat] = (categoryTotals[cat] || 0) + amt;
+    }
+  }
+
+  const activeRecurring = store.recurring_items
+    .filter(r => r.active !== 0 && r.active !== false)
+    .slice()
+    .sort((a, b) => String(a.next_date).localeCompare(String(b.next_date)));
+
+  const weekLater = addDays(today, 7);
+  const upcoming = activeRecurring.filter(r => r.next_date <= weekLater);
+
+  const fixedMonthlyTotal = activeRecurring.reduce((sum, r) => {
+    const amt = Number(r.amount) || 0;
+    return sum + (r.cycle === "monthly" ? amt : amt / 12);
+  }, 0);
+
+  const currentMonthStart = `${monthPrefix}-01`;
+  const currentMonthEnd = addMonths(currentMonthStart, 1);
+  const currentMonthItems = activeRecurring.filter(
+    r => r.next_date >= currentMonthStart && r.next_date < currentMonthEnd
+  );
+  const currentMonthKey = monthPrefix;
+  const currentManualReserveItems = store.manual_reserves
+    .filter(r => r.for_month === currentMonthKey)
+    .sort((a, b) => a.id - b.id);
+  const currentMonthReserveTotal =
+    currentMonthItems.reduce((s, r) => s + (Number(r.amount) || 0), 0) +
+    currentManualReserveItems.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+  const nextMonthStart = addMonths(currentMonthStart, 1);
+  const nextMonthEnd = addMonths(currentMonthStart, 2);
+  const nextMonthItems = activeRecurring.filter(
+    r => r.next_date >= nextMonthStart && r.next_date < nextMonthEnd
+  );
+  const nextMonthKey = nextMonthStart.slice(0, 7);
+  const manualReserveItems = store.manual_reserves
+    .filter(r => r.for_month === nextMonthKey)
+    .sort((a, b) => a.id - b.id);
+  const nextMonthTotal =
+    nextMonthItems.reduce((s, r) => s + (Number(r.amount) || 0), 0) +
+    manualReserveItems.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
+  return {
+    month: monthPrefix,
+    month_expense: Math.round(monthExpense * 100) / 100,
+    month_income: Math.round(monthIncome * 100) / 100,
+    category_totals: categoryTotals,
+    upcoming,
+    today,
+    fixed_monthly_total: Math.round(fixedMonthlyTotal * 100) / 100,
+    current_month_items: currentMonthItems,
+    current_manual_reserve_items: currentManualReserveItems,
+    current_month_reserve_total: Math.round(currentMonthReserveTotal * 100) / 100,
+    current_month_key: currentMonthKey,
+    next_month_items: nextMonthItems,
+    manual_reserve_items: manualReserveItems,
+    next_month_total: Math.round(nextMonthTotal * 100) / 100,
+    next_month_key: nextMonthKey,
+    balance: computeCurrentBalance(store),
+  };
+}
+
+function renderReserveBox(box, recItems, manualItems, total, emptyText) {
+  const allItems = [
+    ...recItems.map(item => ({ ...item, manual: false })),
+    ...manualItems.map(item => ({ ...item, manual: true })),
+  ];
+  if (allItems.length === 0) {
+    box.innerHTML = `<div class="empty">${escapeHtml(emptyText)}</div>`;
+    return;
+  }
+  box.innerHTML = `
+    <div class="row" style="margin-bottom:8px;">
+      <div class="muted">合計</div>
+      <div class="amount expense">${fmt(total)}</div>
+    </div>
+    ${allItems.map(item => `
+      <div class="list-item">
+        <div>
+          <div class="name">${escapeHtml(item.name)}${item.manual ? ' <span class="pill">自行輸入</span>' : ''}</div>
+          ${item.note ? `<div class="sub">${escapeHtml(item.note)}</div>` : ''}
+        </div>
+        <div class="item-actions">
+          <div class="amount expense">${fmt(item.amount)}</div>
+          ${item.manual ? `<button class="btn-small" onclick="deleteReserve(${item.id})">刪除</button>` : ''}
+        </div>
+      </div>
+    `).join("")}
+  `;
+}
+
+document.getElementById("today-label").textContent =
+  new Date().toLocaleDateString("zh-TW", { year: "numeric", month: "long", day: "numeric", weekday: "short" });
+
+// ---- tab switching ----
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+    document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+    if (btn.dataset.tab === "recurring") loadRecurring();
+    if (btn.dataset.tab === "transactions") loadTransactions();
+  });
+});
+
+// ---- dashboard ----
+function loadDashboard() {
+  const d = buildDashboardData();
+  document.getElementById("month-expense").textContent = fmt(d.month_expense);
+  document.getElementById("month-income-label").textContent = "收入 " + fmt(d.month_income);
+
+  currentBalance = d.balance;
+  const balBox = document.getElementById("balance-content");
+  if (d.balance && d.balance.current_balance !== null) {
+    balBox.innerHTML = `
+      <div class="big-number">${fmt(d.balance.current_balance)}</div>
+      <div class="muted">從 ${escapeHtml(d.balance.starting_date)} 的 ${fmt(d.balance.starting_amount)} 開始累加</div>
+    `;
+  } else {
+    balBox.innerHTML = `<div class="empty">還沒設定起始餘額，去「設定」裡加一個</div>`;
+  }
+
+  const fixedTotalEl = document.getElementById("fixed-monthly-total");
+  if (fixedTotalEl) fixedTotalEl.textContent = fmt(d.fixed_monthly_total);
+
+  currentThisMonthKey = d.current_month_key;
+  renderReserveBox(
+    document.getElementById("current-month-content"),
+    d.current_month_items, d.current_manual_reserve_items, d.current_month_reserve_total,
+    "這個月目前沒有預定支出"
+  );
+
+  currentNextMonthKey = d.next_month_key;
+  renderReserveBox(
+    document.getElementById("next-month-content"),
+    d.next_month_items, d.manual_reserve_items, d.next_month_total,
+    "下個月目前沒有預定支出"
+  );
+
+  const up = document.getElementById("upcoming-list");
+  if (d.upcoming.length === 0) {
+    up.innerHTML = '<div class="empty">未來 7 天沒有要扣款的項目</div>';
+  } else {
+    const todayDate = parseDateLocal(d.today);
+    up.innerHTML = d.upcoming.map(item => {
+      const daysLeft = Math.ceil((parseDateLocal(item.next_date) - todayDate) / 86400000);
+      const soon = daysLeft <= item.remind_days_before;
+      return `<div class="list-item">
+        <div>
+          <div class="name">${escapeHtml(item.name)}</div>
+          <div class="sub ${soon ? 'due-soon' : ''}">${escapeHtml(item.next_date)}（${daysLeft <= 0 ? '今天' : daysLeft + ' 天後'}）</div>
+        </div>
+        <div class="item-actions">
+          <div class="amount expense">${fmt(item.amount)}</div>
+          <button class="btn-small" onclick="markPaid(${item.id})">已扣款</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  const catBox = document.getElementById("category-list");
+  const cats = Object.entries(d.category_totals);
+  if (cats.length === 0) {
+    catBox.innerHTML = '<div class="empty">還沒有紀錄</div>';
+  } else {
+    cats.sort((a, b) => b[1] - a[1]);
+    catBox.innerHTML = cats.map(([cat, amt]) => {
+      const pct = d.month_expense > 0 ? Math.round(amt / d.month_expense * 100) : 0;
+      return `<div class="list-item"><div class="name">${escapeHtml(cat)}</div><div class="amount expense">${fmt(amt)}<span class="pct">${pct}%</span></div></div>`;
+    }).join("");
+  }
+}
+
+function markPaid(id) {
+  const store = loadStore();
+  const item = store.recurring_items.find(r => r.id === id);
+  if (!item) return;
+
+  store.transactions.push({
+    id: store.nextId.tx++,
+    date: todayStr(),
+    amount: Number(item.amount) || 0,
+    category: item.category || "",
+    note: `[自動記錄] ${item.name}`,
+    kind: "expense",
+    recurring_id: id,
+  });
+  item.next_date = advanceDate(item.next_date, item.cycle);
+  saveStore(store);
+  loadDashboard();
+}
+
+// ---- recurring ----
+function loadRecurring() {
+  const store = loadStore();
+  const items = store.recurring_items
+    .filter(r => r.active !== 0 && r.active !== false)
+    .slice()
+    .sort((a, b) => String(a.next_date).localeCompare(String(b.next_date)));
+  recurringItems = items;
+  const box = document.getElementById("recurring-list");
+  if (items.length === 0) {
+    box.innerHTML = '<div class="empty">還沒有加任何訂閱或固定支出</div>';
+    return;
+  }
+  box.innerHTML = items.map(item => `
+    <div class="list-item">
+      <div>
+        <div class="name">${escapeHtml(item.name)} <span class="pill">${item.item_type === 'subscription' ? '訂閱' : '固定支出'}</span></div>
+        <div class="sub">${escapeHtml(item.next_date)} · ${item.cycle === 'monthly' ? '每月' : '每年'} · ${escapeHtml(item.category || '未分類')}</div>
+        ${item.note ? `<div class="sub">備註：${escapeHtml(item.note)}</div>` : ''}
+      </div>
+      <div class="item-actions">
+        <div class="amount expense">${fmt(item.amount)}</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-small" onclick="openRecurringModal(${item.id})">編輯</button>
+          <button class="btn-small" onclick="deleteRecurring(${item.id})">刪除</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function deleteRecurring(id) {
+  if (!confirm("確定要刪除這筆嗎？")) return;
+  const store = loadStore();
+  store.recurring_items = store.recurring_items.filter(r => r.id !== id);
+  saveStore(store);
+  loadRecurring();
+  loadDashboard();
+}
+
+// ---- transactions ----
+function loadTransactions() {
+  const store = loadStore();
+  const items = store.transactions
+    .slice()
+    .sort((a, b) => {
+      const cmp = String(b.date).localeCompare(String(a.date));
+      return cmp !== 0 ? cmp : b.id - a.id;
+    })
+    .slice(0, 200);
+  txItems = items;
+  const box = document.getElementById("tx-list");
+  if (items.length === 0) {
+    box.innerHTML = '<div class="empty">還沒有記帳紀錄</div>';
+    return;
+  }
+  box.innerHTML = items.map(tx => `
+    <div class="list-item">
+      <div>
+        <div class="name">${escapeHtml(tx.category || '未分類')}${tx.note ? ' · ' + escapeHtml(tx.note) : ''}</div>
+        <div class="sub">${escapeHtml(tx.date)}</div>
+      </div>
+      <div class="item-actions">
+        <div class="amount ${tx.kind === 'income' ? 'income' : 'expense'}">${tx.kind === 'income' ? '+' : '-'}${fmt(tx.amount)}</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-small" onclick="openTxModal(${tx.id})">編輯</button>
+          <button class="btn-small" onclick="deleteTx(${tx.id})">刪除</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function deleteTx(id) {
+  if (!confirm("確定要刪除這筆嗎？")) return;
+  const store = loadStore();
+  store.transactions = store.transactions.filter(t => t.id !== id);
+  saveStore(store);
+  loadTransactions();
+  loadDashboard();
+}
+
+// ---- 新增／編輯 modal ----
+const fab = document.getElementById("fab-btn");
+fab.addEventListener("click", () => {
+  const activeTab = document.querySelector(".tab-btn.active").dataset.tab;
+  if (activeTab === "recurring") openRecurringModal();
+  else openTxModal();
+});
+
+function switchTab(tabName) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add("active");
+  document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+  document.getElementById("tab-" + tabName).classList.remove("hidden");
+}
+
+function catOptions(selected) {
+  return catList
+    .map(c => `<option value="${escapeHtml(c.name)}" ${c.name === selected ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+    .join("");
+}
+
+function loadCategories() {
+  const store = loadStore();
+  catList = store.categories.slice().sort((a, b) => a.id - b.id);
+}
+
+function openTxModal(id) {
+  const tx = id ? txItems.find(t => t.id === id) : null;
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = txFormHTML(tx);
+  document.body.appendChild(backdrop);
+  backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.remove(); });
+
+  toggleKind((tx && tx.kind) || "expense");
+
+  document.getElementById("switch-to-recurring").onclick = () => {
+    backdrop.remove(); switchTab("recurring"); openRecurringModal();
+  };
+  document.getElementById("tx-save").onclick = () => {
+    const body = {
+      date: document.getElementById("t-date").value,
+      amount: parseFloat(document.getElementById("t-amount").value || "0"),
+      category: document.getElementById("t-category").value,
+      note: document.getElementById("t-note").value,
+      kind: document.getElementById("t-kind").value,
+    };
+    if (!body.amount || !body.date) { alert("金額和日期要填喔"); return; }
+
+    const store = loadStore();
+    if (tx) {
+      const target = store.transactions.find(t => t.id === tx.id);
+      if (target) Object.assign(target, body);
+    } else {
+      store.transactions.push({ id: store.nextId.tx++, ...body, recurring_id: null });
+    }
+    saveStore(store);
+    backdrop.remove();
+    loadTransactions();
+    loadDashboard();
+  };
+}
+
+function txFormHTML(tx) {
+  const editing = !!tx;
+  return `
+  <div class="modal-sheet">
+    <h2 class="serif">${editing ? '編輯記帳' : '新增記帳'}</h2>
+    <div class="type-toggle">
+      <button type="button" id="t-kind-expense" onclick="toggleKind('expense')">支出</button>
+      <button type="button" id="t-kind-income" onclick="toggleKind('income')">收入</button>
+    </div>
+    <input type="hidden" id="t-kind" value="${editing ? escapeHtml(tx.kind) : 'expense'}">
+    <div class="field"><label>金額</label><input id="t-amount" type="number" inputmode="decimal" placeholder="0" value="${editing ? escapeHtml(tx.amount) : ''}"></div>
+    <div class="field"><label>日期</label><input id="t-date" type="date" value="${editing ? escapeHtml(tx.date) : todayStr()}"></div>
+    <div class="field"><label>分類</label><select id="t-category">${catOptions(editing ? tx.category : '')}</select></div>
+    <div class="field"><label>備註（選填）</label><input id="t-note" type="text" placeholder="" value="${editing ? escapeHtml(tx.note || '') : ''}"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="tx-save">${editing ? '更新' : '儲存'}</button>
+    </div>
+    <button class="link-btn" id="switch-to-recurring">改成新增訂閱/固定支出</button>
+  </div>`;
+}
+
+function toggleKind(kind) {
+  document.getElementById("t-kind").value = kind;
+  document.getElementById("t-kind-expense").classList.toggle("active", kind === "expense");
+  document.getElementById("t-kind-income").classList.toggle("active", kind === "income");
+}
+
+function openRecurringModal(id) {
+  const item = id ? recurringItems.find(r => r.id === id) : null;
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = recurringFormHTML(item);
+  document.body.appendChild(backdrop);
+  backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.remove(); });
+
+  toggleType((item && item.item_type) || "subscription");
+
+  document.getElementById("switch-to-tx").onclick = () => {
+    backdrop.remove(); switchTab("transactions"); openTxModal();
+  };
+  document.getElementById("recurring-save").onclick = () => {
+    const body = {
+      name: document.getElementById("r-name").value.trim(),
+      amount: parseFloat(document.getElementById("r-amount").value || "0"),
+      cycle: document.getElementById("r-cycle").value,
+      next_date: document.getElementById("r-date").value,
+      category: document.getElementById("r-category").value,
+      item_type: document.getElementById("r-type").value,
+      remind_days_before: parseInt(document.getElementById("r-remind").value || "3", 10),
+      note: document.getElementById("r-note").value,
+    };
+    if (!body.name || !body.next_date) { alert("名稱和日期要填喔"); return; }
+
+    const store = loadStore();
+    if (item) {
+      const target = store.recurring_items.find(r => r.id === item.id);
+      if (target) Object.assign(target, body);
+    } else {
+      store.recurring_items.push({ id: store.nextId.recurring++, ...body, active: 1 });
+    }
+    saveStore(store);
+    backdrop.remove();
+    loadRecurring();
+    loadDashboard();
+  };
+}
+
+function recurringFormHTML(item) {
+  const editing = !!item;
+  return `
+  <div class="modal-sheet">
+    <h2 class="serif">${editing ? '編輯訂閱 / 固定支出' : '新增訂閱 / 固定支出'}</h2>
+    <div class="type-toggle">
+      <input type="hidden" id="r-type" value="${editing ? escapeHtml(item.item_type) : 'subscription'}">
+      <button type="button" id="r-type-sub" onclick="toggleType('subscription')">訂閱</button>
+      <button type="button" id="r-type-fixed" onclick="toggleType('fixed')">固定支出</button>
+    </div>
+    <div class="field"><label>名稱</label><input id="r-name" type="text" placeholder="例如：Netflix、房租" value="${editing ? escapeHtml(item.name) : ''}"></div>
+    <div class="field"><label>金額</label><input id="r-amount" type="number" inputmode="decimal" placeholder="0" value="${editing ? escapeHtml(item.amount) : ''}"></div>
+    <div class="two-col">
+      <div class="field"><label>週期</label>
+        <select id="r-cycle">
+          <option value="monthly" ${editing && item.cycle === 'monthly' ? 'selected' : ''}>每月</option>
+          <option value="yearly" ${editing && item.cycle === 'yearly' ? 'selected' : ''}>每年</option>
+        </select>
+      </div>
+      <div class="field"><label>下次扣款日</label><input id="r-date" type="date" value="${editing ? escapeHtml(item.next_date) : todayStr()}"></div>
+    </div>
+    <div class="two-col">
+      <div class="field"><label>分類</label><select id="r-category">${catOptions(editing ? item.category : '訂閱')}</select></div>
+      <div class="field"><label>提前幾天提醒</label><input id="r-remind" type="number" value="${editing ? escapeHtml(item.remind_days_before) : 3}"></div>
+    </div>
+    <div class="field"><label>備註（選填）</label><input id="r-note" type="text" value="${editing ? escapeHtml(item.note || '') : ''}"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="recurring-save">${editing ? '更新' : '儲存'}</button>
+    </div>
+    <button class="link-btn" id="switch-to-tx">改成新增記帳</button>
+  </div>`;
+}
+
+function toggleType(type) {
+  document.getElementById("r-type").value = type;
+  document.getElementById("r-type-sub").classList.toggle("active", type === "subscription");
+  document.getElementById("r-type-fixed").classList.toggle("active", type === "fixed");
+}
+
+// ---- 這個月／下個月預留（手動輸入項目） ----
+document.getElementById("add-current-reserve-btn").addEventListener("click",
+  () => openReserveModal(currentThisMonthKey, "這個月要預留的項目"));
+document.getElementById("add-reserve-btn").addEventListener("click",
+  () => openReserveModal(currentNextMonthKey, "下個月要預留的項目"));
+
+function openReserveModal(forMonthKey, title) {
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = `
+    <div class="modal-sheet">
+      <h2 class="serif">${escapeHtml(title)}</h2>
+      <div class="field"><label>名稱</label><input id="rv-name" type="text" placeholder="例如：朋友生日禮物"></div>
+      <div class="field"><label>金額</label><input id="rv-amount" type="number" inputmode="decimal" placeholder="0"></div>
+      <div class="field"><label>備註（選填）</label><input id="rv-note" type="text"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="rv-save">儲存</button>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+  backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.remove(); });
+
+  document.getElementById("rv-save").onclick = () => {
+    const name = document.getElementById("rv-name").value.trim();
+    const amount = parseFloat(document.getElementById("rv-amount").value || "0");
+    const note = document.getElementById("rv-note").value;
+    if (!name || !amount) { alert("名稱和金額要填喔"); return; }
+
+    const store = loadStore();
+    store.manual_reserves.push({
+      id: store.nextId.reserve++,
+      name,
+      amount,
+      for_month: forMonthKey,
+      note,
+    });
+    saveStore(store);
+    backdrop.remove();
+    loadDashboard();
+  };
+}
+
+function deleteReserve(id) {
+  if (!confirm("確定要刪除這筆嗎？")) return;
+  const store = loadStore();
+  store.manual_reserves = store.manual_reserves.filter(r => r.id !== id);
+  saveStore(store);
+  loadDashboard();
+}
+
+// ---- 設定（起始餘額 / 自訂分類 / 匯出） ----
+document.getElementById("settings-btn").addEventListener("click", openSettingsModal);
+
+function openSettingsModal() {
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = settingsFormHTML();
+  document.body.appendChild(backdrop);
+  backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.remove(); });
+
+  document.getElementById("balance-save").onclick = () => {
+    const amount = parseFloat(document.getElementById("s-balance-amount").value || "");
+    const startDate = document.getElementById("s-balance-date").value;
+    if (isNaN(amount) || !startDate) { alert("金額和日期都要填喔"); return; }
+
+    const store = loadStore();
+    store.settings.balance_starting_amount = amount;
+    store.settings.balance_starting_date = startDate;
+    saveStore(store);
+    backdrop.remove();
+    loadDashboard();
+  };
+
+  document.getElementById("cat-add-btn").onclick = () => {
+    const input = document.getElementById("s-new-cat");
+    const name = input.value.trim();
+    if (!name) return;
+
+    const store = loadStore();
+    if (store.categories.some(c => c.name === name)) {
+      alert("這個分類已經有了");
+      return;
+    }
+    store.categories.push({ id: store.nextId.cat++, name });
+    saveStore(store);
+    input.value = "";
+    loadCategories();
+    backdrop.remove();
+    openSettingsModal();
+  };
+
+  document.getElementById("export-csv-btn").onclick = exportCsv;
+}
+
+function deleteCategory(id) {
+  if (!confirm("刪除分類不會動到已經記過的帳，只是以後選單裡不會再出現，確定嗎？")) return;
+  const store = loadStore();
+  store.categories = store.categories.filter(c => c.id !== id);
+  saveStore(store);
+  loadCategories();
+  document.querySelector(".modal-backdrop")?.remove();
+  openSettingsModal();
+}
+
+function csvCell(val) {
+  const s = String(val ?? "");
+  if (/[",\r\n]/.test(s)) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function exportCsv() {
+  const store = loadStore();
+  const rows = store.transactions
+    .slice()
+    .sort((a, b) => {
+      const cmp = String(a.date).localeCompare(String(b.date));
+      return cmp !== 0 ? cmp : a.id - b.id;
+    });
+
+  const lines = [["日期", "類型", "分類", "金額", "備註"].map(csvCell).join(",")];
+  for (const r of rows) {
+    lines.push([
+      r.date,
+      r.kind === "income" ? "收入" : "支出",
+      r.category || "未分類",
+      r.amount,
+      r.note || "",
+    ].map(csvCell).join(","));
+  }
+
+  const csvContent = "\uFEFF" + lines.join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `記帳紀錄_${todayStr()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function settingsFormHTML() {
+  const b = currentBalance;
+  return `
+  <div class="modal-sheet">
+    <h2 class="serif">設定</h2>
+
+    <h2 style="font-size:14px; margin-top:4px;">起始餘額</h2>
+    <div class="two-col">
+      <div class="field"><label>金額</label><input id="s-balance-amount" type="number" inputmode="decimal" value="${b && b.starting_amount !== null ? escapeHtml(b.starting_amount) : ''}"></div>
+      <div class="field"><label>起算日</label><input id="s-balance-date" type="date" value="${b && b.starting_date ? escapeHtml(b.starting_date) : todayStr()}"></div>
+    </div>
+    <button class="btn-ghost" id="balance-save" style="width:100%; margin-bottom:20px;">儲存起始餘額</button>
+
+    <h2 style="font-size:14px;">自訂分類</h2>
+    <div style="margin-bottom:10px;">
+      ${catList.map(c => `
+        <div class="list-item">
+          <div class="name">${escapeHtml(c.name)}</div>
+          <button class="btn-small" onclick="deleteCategory(${c.id})">刪除</button>
+        </div>
+      `).join("")}
+    </div>
+    <div class="two-col">
+      <div class="field" style="flex:2;"><input id="s-new-cat" type="text" placeholder="新分類名稱"></div>
+      <button class="btn-ghost" id="cat-add-btn" style="flex:1; height:44px;">新增</button>
+    </div>
+
+    <h2 style="font-size:14px; margin-top:10px;">資料</h2>
+    <button class="btn-ghost" id="export-csv-btn" style="width:100%;">匯出記帳紀錄 CSV</button>
+
+    <div class="modal-actions" style="margin-top:20px;">
+      <button class="btn-primary" onclick="this.closest('.modal-backdrop').remove()">關閉</button>
+    </div>
+  </div>`;
+}
+
+(function init() {
+  loadCategories();
+  loadDashboard();
+})();
+</script>
+</body>
+</html>
