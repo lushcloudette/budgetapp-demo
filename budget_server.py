@@ -202,8 +202,8 @@ def manifest():
         "short_name": "記帳",
         "start_url": "/",
         "display": "standalone",
-        "background_color": "#F3EFE7",
-        "theme_color": "#F3EFE7",
+        "background_color": "#FFF7E3",
+        "theme_color": "#FFF7E3",
         "icons": [
             {"src": "/icon_192.png", "sizes": "192x192", "type": "image/png"},
             {"src": "/icon.png", "sizes": "512x512", "type": "image/png"},
