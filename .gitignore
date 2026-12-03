@@ -1,0 +1,20 @@
+# Python 快取與虛擬環境
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# 個人記帳資料庫與本機執行紀錄（避免上傳私人帳務資料）
+*.db
+*.sqlite
+*.sqlite3
+logs/
+cloudflared_url.txt
+
+# 環境變數與機密設定
+.env
+.env.*
+
+# macOS 系統隱藏檔
+.DS_Store
